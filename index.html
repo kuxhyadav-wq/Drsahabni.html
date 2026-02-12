@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case File: Rohit & Bharti</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: #000; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; }
+        
+        .card {
+            background: #fff; width: 90%; max-width: 400px; border-radius: 20px; padding: 25px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3); text-align: left; position: relative;
+            overflow: hidden; min-height: 550px; display: flex; flex-direction: column; justify-content: center;
+        }
+
+        .header-badge { background-color: #ffe4e6; color: #e11d48; padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; display: inline-block; margin-bottom: 15px; }
+        h1 { font-size: 24px; margin-bottom: 10px; color: #1f2937; }
+        h2 { font-size: 18px; margin-bottom: 20px; color: #4b5563; font-weight: normal; }
+        .label { font-size: 12px; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; margin-top: 15px; }
+        .value { font-size: 17px; font-weight: 700; color: #111; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px;}
+
+        .btn { background: #e11d48; color: white; border: none; width: 100%; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: auto; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(225, 29, 72, 0.4); }
+        .btn:active { transform: scale(0.98); }
+        .btn-group { display: flex; gap: 10px; margin-top: auto; }
+        .btn-reject { background: #f3f4f6; color: #374151; box-shadow: none; }
+
+        ul { list-style: none; }
+        li { margin-bottom: 12px; padding-left: 20px; position: relative; font-size: 15px; color: #374151; line-height: 1.4; }
+        li::before { content: "🩺"; position: absolute; left: 0; font-size: 12px; }
+
+        .screen { display: none; animation: fadeIn 0.5s ease; height: 100%; flex-direction: column; }
+        .screen.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .error-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.98); z-index: 10; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+        .sad-images { display: flex; gap: 10px; margin: 20px 0; }
+        .sad-images img { width: 100px; height: 100px; object-fit: cover; border-radius: 10px; }
+        .heart-icon { font-size: 40px; align-self: center; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop style="display:none">
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="card">
+        
+        <div class="screen active" id="screen1">
+            <div class="header-badge">Medical Record #143</div>
+            <div class="heart-icon">📋</div>
+            <h1>Confidential Report</h1>
+            <div class="label">PATIENT NAME</div>
+            <div class="value">Mr. Rohit Yadav</div>
+            <div class="label">ATTENDING DOCTOR</div>
+            <div class="value">Dr. Bharti Meena Yadav</div> 
+            
+            <button class="btn" onclick="startMusicAndNext(2)">Open Patient File</button>
+        </div>
+
+        <div class="screen" id="screen2">
+            <div class="header-badge">Chief Complaint</div>
+            <h2>Initial Observation</h2>
+            <p style="color: #4b5563; line-height: 1.6; font-size: 15px;">
+                Patient <strong>Rohit</strong> presents with severe <em>Tachycardia</em> (fast heartbeat) whenever he receives a notification from Dr. Bharti.
+                <br><br>
+                Patient claims his dopamine levels are dangerously low when the Doctor is offline.
+            </p>
+            <button class="btn" onclick="nextScreen(3)">Check Vitals</button>
+        </div>
+
+        <div class="screen" id="screen3">
+            <div class="header-badge">Clinical Analysis</div>
+            <h2>Observed Symptoms</h2>
+            <ul>
+                <li><strong>Q:</strong> Does patient smile at phone? <br><strong>A:</strong> Yes, uncontrollably.</li>
+                <li><strong>Q:</strong> Heart condition? <br><strong>A:</strong> Missing one beat when she replies.</li>
+                <li><strong>Q:</strong> Mental State? <br><strong>A:</strong> Completely obsessed with Doctor.</li>
+            </ul>
+            <button class="btn" onclick="nextScreen(4)">See Diagnosis</button>
+        </div>
+
+        <div class="screen" id="screen4">
+            <div class="header-badge">Final Diagnosis</div>
+            <h2>Condition: Lovesick</h2>
+            <p style="color: #4b5563; line-height: 1.5; margin-bottom: 20px;">
+                MRI scan confirms that the Patient's heart has been stolen by <strong>Dr. Bharti Meena Yadav</strong>. 
+                <br><br>
+                This condition appears permanent and chronic.
+            </p>
+            <button class="btn" onclick="nextScreen(5)">Prescribe Treatment</button>
+        </div>
+
+        <div class="screen" id="screen5">
+            <div class="header-badge">Prescription</div>
+            <h2>Immediate Action Required</h2>
+            <p style="margin-bottom: 15px; color: #555;">To stabilize the patient, the following treatment is prescribed:</p>
+            <ul style="background: #fff0f5; padding: 15px; border-radius: 10px;">
+                <li>1 Valentine's Date 🌹</li>
+                <li>Unlimited Cuddles</li>
+                <li>Lifetime Validity</li>
+            </ul>
+            <h3 style="margin-top: 20px; color: #e11d48; text-align: center; font-size: 16px;">
+                Will Dr. Bharti accept this case?
+            </h3>
+            <div class="btn-group">
+                <button class="btn btn-reject" onclick="showError()">Reject ✖</button>
+                <button class="btn" onclick="acceptProposal()">Accept & Treat ♥</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen6">
+            <div class="header-badge" style="background-color: #dcfce7; color: #166534;">Success</div>
+            <div class="heart-icon">💉❤️</div>
+            <h1 style="text-align: center;">Treatment Approved!</h1>
+            <p style="text-align: center; color: #4b5563; margin-top: 10px; line-height: 1.6;">
+                Patient <strong>Rohit</strong> is now under the permanent care of <strong>Dr. Bharti</strong>.
+                <br><br>
+                Happy Valentine's Day! 
+            </p>
+        </div>
+
+        <div class="error-modal" id="errorModal">
+            <div class="error-title" style="color: #e11d48;">Medical Error! ⚠️</div>
+            <p style="font-size: 15px; color: #444; margin-top: 10px;">
+                <strong>Doctor! You cannot reject this patient.</strong>
+                <br>
+                His survival rate drops to 0% without you.
+            </p>
+            <div class="sad-images">
+                <img src="https://media.tenor.com/26W4re4aM8gAAAAM/sad-cat.gif" alt="Sad Cat">
+                <img src="https://media.tenor.com/lM_0q1m32bMAAAAM/sad-hamster.gif" alt="Sad Hamster">
+            </div>
+            <button class="btn" style="margin-top: 20px;" onclick="closeError()">Okay, I'll Save Him ❤️</button>
+        </div>
+
+    </div>
+
+    <script>
+        function startMusicAndNext(n) {
+            var music = document.getElementById('bgMusic');
+            // Volume set to 50%
+            music.volume = 0.5; 
+            music.play().catch(function(error) {
+                console.log("Audio play failed: " + error);
+            });
+            nextScreen(n);
+        }
+
+        function nextScreen(n) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen' + n).classList.add('active');
+        }
+        function showError() { document.getElementById('errorModal').style.display = 'flex'; }
+        function closeError() { document.getElementById('errorModal').style.display = 'none'; }
+        function acceptProposal() {
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff0000', '#ff69b4'] });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff0000', '#ff69b4'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+            nextScreen(6);
+        }
+    </script>
+</body>
+</html>
